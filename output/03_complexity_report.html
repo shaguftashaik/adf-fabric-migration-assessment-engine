@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OSI Digital — ADF to Fabric Migration Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter',sans-serif; background:#f1f5f9; padding:40px; }
+  .card { background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.08); margin-bottom:24px; }
+  .header { background:#0a1628; padding:24px 32px; }
+  .header h1 { color:white; font-size:20px; font-weight:700; }
+  .header p { color:#93c5fd; font-size:12px; margin-top:6px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:24px 32px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+  .stat { text-align:center; }
+  .stat .num { font-size:28px; font-weight:700; }
+  .stat .lbl { font-size:11px; color:#64748b; margin-top:4px; }
+  .green { color:#10b981; }
+  .amber { color:#f59e0b; }
+  .red   { color:#ef4444; }
+  .blue  { color:#0078d4; }
+  table { width:100%; border-collapse:collapse; }
+  thead th { background:#0f2044; color:#00b4d8; font-size:11px; font-weight:700; padding:12px 14px; text-align:left; white-space:nowrap; letter-spacing:0.5px; }
+  .section-title { padding:16px 24px; font-size:13px; font-weight:700; color:#0a1628; border-bottom:1px solid #e2e8f0; background:#f8fafc; }
+  .footer { text-align:center; padding:20px; font-size:11px; color:#94a3b8; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <h1>OSI Digital — ADF to Fabric Migration Accelerator</h1>
+    <p>Complexity Report &nbsp;·&nbsp; Source Factory: client-adf-factory &nbsp;·&nbsp; Generated: 2026-06-29 15:00 UTC</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num blue">12</div><div class="lbl">Total Pipelines</div></div>
+    <div class="stat"><div class="num green">10</div><div class="lbl">Auto-Migrate (GREEN)</div></div>
+    <div class="stat"><div class="num amber">1</div><div class="lbl">Needs Review (AMBER)</div></div>
+    <div class="stat"><div class="num red">1</div><div class="lbl">Re-Engineer (RED)</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">Pipeline Assessment — Full Detail</div>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Pipeline Name</th>
+          <th>Source Type</th>
+          <th>Target Table (Bronze)</th>
+          <th>Watermark Col</th>
+          <th>Load Type</th>
+          <th>Schedule</th>
+          <th>Status</th>
+          <th>Action Required</th>
+        </tr>
+      </thead>
+      <tbody>
+    <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_CRM_Customers</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">Azure SQL</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_crm_customers</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">UpdatedAt</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">incremental</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 02:00 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_ERP_Orders</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">Azure SQL</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_erp_orders</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">OrderDate</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">incremental</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 02:30 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_ERP_Products</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">Azure SQL</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_erp_products</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">ModifiedDate</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">incremental</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 03:00 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_Salesforce_Opportunities</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">REST API</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_salesforce_opportunities</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;"><span style="color:#94a3b8">NULL</span></td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">incremental</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 02:15 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_Salesforce_Accounts</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">REST API</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_salesforce_accounts</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;"><span style="color:#94a3b8">NULL</span></td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">full</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Week(s) at 01:00 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_HR_Employees</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">CSV / Blob</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_hr_employees</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;"><span style="color:#94a3b8">NULL</span></td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">full</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Week(s) at 01:30 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_HR_Departments</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">CSV / Blob</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_hr_departments</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;"><span style="color:#94a3b8">NULL</span></td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">full</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Week(s) at 01:45 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_Finance_Budget</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">SharePoint</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_finance_budget</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;"><span style="color:#94a3b8">NULL</span></td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">full</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Month(s) at 00:00 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Needs Review</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Manually configure SharePoint connection in Fabric using service principal</td>
+    </tr>
+    <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_Marketing_Campaigns</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">REST API</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_marketing_campaigns</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;"><span style="color:#94a3b8">NULL</span></td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">incremental</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 03:30 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_Inventory_Stock</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">Azure SQL</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_inventory_stock</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">LastUpdated</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">incremental</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 04:00 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr>
+    <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Transform_Sales_DataFlow</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">Unknown</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_sales_dataflow</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;"><span style="color:#94a3b8">NULL</span></td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">full</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 05:00 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Re-Engineer</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Re-express transformation logic in a Fabric PySpark Notebook</td>
+    </tr>
+    <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
+      <td style="padding:12px 14px;font-weight:600;color:#1e293b;font-size:12px;">PL_Ingest_CRM_SupportTickets</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">Azure SQL</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">bronze_crm_supporttickets</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">CreatedDate</td>
+      <td style="padding:12px 14px;font-size:12px;color:#374151;">incremental</td>
+      <td style="padding:12px 14px;font-size:11px;color:#374151;">Every 1 Day(s) at 02:45 UTC</td>
+      <td style="padding:12px 14px;"><span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Auto-Migrate</span></td>
+      <td style="padding:12px 14px;font-size:11px;color:#64748b;">Add Fabric connection credentials and validate</td>
+    </tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="padding:24px 32px;">
+  <p style="font-size:13px;font-weight:700;color:#0a1628;margin-bottom:12px;">What happens next</p>
+  <p style="font-size:13px;color:#475569;line-height:1.7;">
+    <strong style="color:#10b981;">GREEN pipelines (10)</strong> — Control table rows have been auto-generated and are ready to activate once Fabric connection credentials are added.<br><br>
+    <strong style="color:#f59e0b;">AMBER pipelines (1)</strong> — Control table rows have been generated but marked inactive. Review the action column, configure the connection manually in Fabric, then set is_active = true.<br><br>
+    <strong style="color:#ef4444;">RED pipelines (1)</strong> — These require re-engineering. ADF Data Flows must be re-expressed as PySpark notebooks. SSIS packages must be re-architected. Effort estimate to be scoped separately per pipeline.
+  </p>
+</div>
+
+<div class="footer">OSI Digital · Data &amp; Analytics Practice · ADF to Fabric Accelerator v1.0</div>
+
+</body>
+</html>

@@ -1,0 +1,554 @@
+{
+  "factory": {
+    "name": "client-adf-factory",
+    "type": "Microsoft.DataFactory/factories",
+    "location": "eastus",
+    "properties": {
+      "provisioningState": "Succeeded"
+    }
+  },
+  "linkedServices": [
+    {
+      "name": "LS_AzureSQL_CRM",
+      "type": "AzureSqlDatabase",
+      "properties": {
+        "typeProperties": {
+          "connectionString": "Server=crm-server.database.windows.net;Database=CRM_DB;User ID=adf_user;",
+          "type": "AzureSqlDatabase"
+        }
+      }
+    },
+    {
+      "name": "LS_AzureSQL_ERP",
+      "type": "AzureSqlDatabase",
+      "properties": {
+        "typeProperties": {
+          "connectionString": "Server=erp-server.database.windows.net;Database=ERP_DB;User ID=adf_user;",
+          "type": "AzureSqlDatabase"
+        }
+      }
+    },
+    {
+      "name": "LS_REST_Salesforce",
+      "type": "RestService",
+      "properties": {
+        "typeProperties": {
+          "url": "https://api.salesforce.com/services/data/v57.0/",
+          "authenticationType": "OAuth2",
+          "type": "RestService"
+        }
+      }
+    },
+    {
+      "name": "LS_BlobStorage_HR",
+      "type": "AzureBlobStorage",
+      "properties": {
+        "typeProperties": {
+          "connectionString": "DefaultEndpointsProtocol=https;AccountName=hrstorage;",
+          "type": "AzureBlobStorage"
+        }
+      }
+    },
+    {
+      "name": "LS_SharePoint_Finance",
+      "type": "SharePointOnlineList",
+      "properties": {
+        "typeProperties": {
+          "siteUrl": "https://company.sharepoint.com/sites/Finance",
+          "tenantId": "tenant-id-placeholder",
+          "type": "SharePointOnlineList"
+        }
+      }
+    },
+    {
+      "name": "LS_REST_Marketing",
+      "type": "RestService",
+      "properties": {
+        "typeProperties": {
+          "url": "https://api.hubspot.com/crm/v3/",
+          "authenticationType": "OAuth2",
+          "type": "RestService"
+        }
+      }
+    },
+    {
+      "name": "LS_AzureSQL_Inventory",
+      "type": "AzureSqlDatabase",
+      "properties": {
+        "typeProperties": {
+          "connectionString": "Server=inventory-server.database.windows.net;Database=INVENTORY_DB;User ID=adf_user;",
+          "type": "AzureSqlDatabase"
+        }
+      }
+    },
+    {
+      "name": "LS_ADLS_Sink",
+      "type": "AzureBlobFSLinkedService",
+      "properties": {
+        "typeProperties": {
+          "url": "https://datalake.dfs.core.windows.net/",
+          "type": "AzureBlobFSLinkedService"
+        }
+      }
+    }
+  ],
+  "pipelines": [
+    {
+      "name": "PL_Ingest_CRM_Customers",
+      "properties": {
+        "description": "Incremental load of CRM customer master data",
+        "activities": [
+          {
+            "name": "Copy_CRM_Customers",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "AzureSqlSource",
+                "sqlReaderQuery": "SELECT * FROM dbo.Customers WHERE UpdatedAt > '@{pipeline().parameters.watermark}'",
+                "linkedServiceName": "LS_AzureSQL_CRM",
+                "tableName": "dbo.Customers"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/crm_customers"
+              },
+              "enableStaging": false
+            }
+          }
+        ],
+        "parameters": {
+          "watermark": {
+            "type": "String",
+            "defaultValue": "1900-01-01"
+          }
+        }
+      },
+      "trigger": {
+        "name": "TR_Daily_CRM_Customers",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T02:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_ERP_Orders",
+      "properties": {
+        "description": "Incremental load of ERP order transactions",
+        "activities": [
+          {
+            "name": "Copy_ERP_Orders",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "AzureSqlSource",
+                "sqlReaderQuery": "SELECT * FROM dbo.Orders WHERE OrderDate > '@{pipeline().parameters.watermark}'",
+                "linkedServiceName": "LS_AzureSQL_ERP",
+                "tableName": "dbo.Orders"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/erp_orders"
+              }
+            }
+          }
+        ],
+        "parameters": {
+          "watermark": {
+            "type": "String",
+            "defaultValue": "1900-01-01"
+          }
+        }
+      },
+      "trigger": {
+        "name": "TR_Daily_ERP_Orders",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T02:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_ERP_Products",
+      "properties": {
+        "description": "Incremental load of ERP product catalogue",
+        "activities": [
+          {
+            "name": "Copy_ERP_Products",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "AzureSqlSource",
+                "sqlReaderQuery": "SELECT * FROM dbo.Products WHERE ModifiedDate > '@{pipeline().parameters.watermark}'",
+                "linkedServiceName": "LS_AzureSQL_ERP",
+                "tableName": "dbo.Products"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/erp_products"
+              }
+            }
+          }
+        ],
+        "parameters": {
+          "watermark": {
+            "type": "String",
+            "defaultValue": "1900-01-01"
+          }
+        }
+      },
+      "trigger": {
+        "name": "TR_Daily_ERP_Products",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T03:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_Salesforce_Opportunities",
+      "properties": {
+        "description": "Incremental load of Salesforce sales opportunities",
+        "activities": [
+          {
+            "name": "Copy_SF_Opportunities",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "RestSource",
+                "httpRequestTimeout": "00:01:40",
+                "requestInterval": "00:00:01",
+                "linkedServiceName": "LS_REST_Salesforce",
+                "relativeUrl": "sobjects/Opportunity/",
+                "requestMethod": "GET"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/sf_opportunities"
+              }
+            }
+          }
+        ],
+        "parameters": {
+          "watermark": {
+            "type": "String",
+            "defaultValue": "1900-01-01"
+          }
+        }
+      },
+      "trigger": {
+        "name": "TR_Daily_SF_Opportunities",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T02:15:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_Salesforce_Accounts",
+      "properties": {
+        "description": "Full load of Salesforce account master",
+        "activities": [
+          {
+            "name": "Copy_SF_Accounts",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "RestSource",
+                "linkedServiceName": "LS_REST_Salesforce",
+                "relativeUrl": "sobjects/Account/",
+                "requestMethod": "GET"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/sf_accounts"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": {
+        "name": "TR_Weekly_SF_Accounts",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Week",
+          "interval": 1,
+          "startTime": "2024-01-01T01:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_HR_Employees",
+      "properties": {
+        "description": "Full load of HR employee data from blob storage CSV",
+        "activities": [
+          {
+            "name": "Copy_HR_Employees",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "BlobSource",
+                "linkedServiceName": "LS_BlobStorage_HR",
+                "folderPath": "hr-exports/employees/",
+                "fileName": "employees.csv",
+                "format": {
+                  "type": "TextFormat",
+                  "columnDelimiter": ","
+                }
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/hr_employees"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": {
+        "name": "TR_Weekly_HR_Employees",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Week",
+          "interval": 1,
+          "startTime": "2024-01-01T01:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_HR_Departments",
+      "properties": {
+        "description": "Full load of HR department reference data",
+        "activities": [
+          {
+            "name": "Copy_HR_Departments",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "BlobSource",
+                "linkedServiceName": "LS_BlobStorage_HR",
+                "folderPath": "hr-exports/departments/",
+                "fileName": "departments.csv",
+                "format": {
+                  "type": "TextFormat",
+                  "columnDelimiter": ","
+                }
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/hr_departments"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": {
+        "name": "TR_Weekly_HR_Departments",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Week",
+          "interval": 1,
+          "startTime": "2024-01-01T01:45:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_Finance_Budget",
+      "properties": {
+        "description": "Full load of finance budget data from SharePoint",
+        "activities": [
+          {
+            "name": "Copy_Finance_Budget",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "SharePointOnlineListSource",
+                "linkedServiceName": "LS_SharePoint_Finance",
+                "listName": "AnnualBudget"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/finance_budget"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": {
+        "name": "TR_Monthly_Finance_Budget",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Month",
+          "interval": 1,
+          "startTime": "2024-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_Marketing_Campaigns",
+      "properties": {
+        "description": "Incremental load of HubSpot marketing campaign data",
+        "activities": [
+          {
+            "name": "Copy_Marketing_Campaigns",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "RestSource",
+                "linkedServiceName": "LS_REST_Marketing",
+                "relativeUrl": "objects/campaigns",
+                "requestMethod": "GET"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/marketing_campaigns"
+              }
+            }
+          }
+        ],
+        "parameters": {
+          "watermark": {
+            "type": "String",
+            "defaultValue": "1900-01-01"
+          }
+        }
+      },
+      "trigger": {
+        "name": "TR_Daily_Marketing_Campaigns",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T03:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_Inventory_Stock",
+      "properties": {
+        "description": "Incremental load of inventory stock levels",
+        "activities": [
+          {
+            "name": "Copy_Inventory_Stock",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "AzureSqlSource",
+                "sqlReaderQuery": "SELECT * FROM dbo.StockLevels WHERE LastUpdated > '@{pipeline().parameters.watermark}'",
+                "linkedServiceName": "LS_AzureSQL_Inventory",
+                "tableName": "dbo.StockLevels"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/inventory_stock"
+              }
+            }
+          }
+        ],
+        "parameters": {
+          "watermark": {
+            "type": "String",
+            "defaultValue": "1900-01-01"
+          }
+        }
+      },
+      "trigger": {
+        "name": "TR_Daily_Inventory_Stock",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T04:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Transform_Sales_DataFlow",
+      "properties": {
+        "description": "ADF Data Flow — joins CRM customers with ERP orders and aggregates by region",
+        "activities": [
+          {
+            "name": "DF_Transform_Sales",
+            "type": "ExecuteDataFlow",
+            "typeProperties": {
+              "dataflow": {
+                "referenceName": "DF_Sales_Aggregation",
+                "type": "DataFlowReference"
+              },
+              "compute": {
+                "coreCount": 8,
+                "computeType": "General"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": {
+        "name": "TR_Daily_Sales_Transform",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T05:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "PL_Ingest_CRM_SupportTickets",
+      "properties": {
+        "description": "Incremental load of CRM support tickets",
+        "activities": [
+          {
+            "name": "Copy_CRM_SupportTickets",
+            "type": "Copy",
+            "typeProperties": {
+              "source": {
+                "type": "AzureSqlSource",
+                "sqlReaderQuery": "SELECT * FROM dbo.SupportTickets WHERE CreatedDate > '@{pipeline().parameters.watermark}'",
+                "linkedServiceName": "LS_AzureSQL_CRM",
+                "tableName": "dbo.SupportTickets"
+              },
+              "sink": {
+                "type": "ParquetSink",
+                "linkedServiceName": "LS_ADLS_Sink",
+                "folderPath": "raw/crm_support_tickets"
+              }
+            }
+          }
+        ],
+        "parameters": {
+          "watermark": {
+            "type": "String",
+            "defaultValue": "1900-01-01"
+          }
+        }
+      },
+      "trigger": {
+        "name": "TR_Daily_CRM_SupportTickets",
+        "type": "ScheduleTrigger",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "startTime": "2024-01-01T02:45:00Z"
+        }
+      }
+    }
+  ]
+}
